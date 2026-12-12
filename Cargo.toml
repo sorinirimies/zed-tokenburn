@@ -39,7 +39,7 @@ version      = "0.1.4"
 edition      = "2021"
 rust-version = "1.90"
 authors      = ["Sorin Irimies <sorinirimies@gmail.com>"]
-license      = "MIT"
+license      = "MIT OR Apache-2.0"
 repository   = "https://github.com/sorinirimies/zed-tokenburn"
 
 [workspace.dependencies]

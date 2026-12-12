@@ -10,7 +10,7 @@ All Rust. Local logs only: no network calls, no account, no telemetry.
 [![Security](https://github.com/sorinirimies/zed-tokenburn/actions/workflows/security.yml/badge.svg)](https://github.com/sorinirimies/zed-tokenburn/actions/workflows/security.yml)
 [![Fuzz](https://github.com/sorinirimies/zed-tokenburn/actions/workflows/fuzz.yml/badge.svg)](https://github.com/sorinirimies/zed-tokenburn/actions/workflows/fuzz.yml)
 [![Crates.io](https://img.shields.io/crates/v/tokenburn-zed.svg)](https://crates.io/crates/tokenburn-zed)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE)
 
 </div>
 
@@ -314,4 +314,6 @@ per extension** (the registry's rule), both pointing at the same submodule. See
 | [tokenburn](https://github.com/sorinirimies/tokenburn) | CLI, TUI, desktop GUI and web dashboard — same core, same settings |
 | [pi-tokenburn](https://github.com/sorinirimies/pi-tokenburn) | the live counter in pi's footer |
 
-MIT
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE) at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this work, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
