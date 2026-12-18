@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main, master, develop]
+  schedule:
+    - cron: '30 3 * * 0'
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
@@ -71,15 +74,15 @@ jobs:
       - name: Zed-style build of both extensions
         run: nu scripts/ci/quality_gate.nu --only zed-build
 
-  # The binary runs on all three systems: path handling, notifications and the
-  # stdio servers differ there.
+  # Native macOS remains authoritative; run it weekly and on demand.
+  # Darling provides Intel macOS test feedback on pushes and pull requests.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Rust stable
@@ -92,6 +95,75 @@ jobs:
           version: "0.116.1"
       - name: cargo test --workspace
         run: nu scripts/ci/quality_gate.nu --only test
+
+  test-darling:
+    name: test-darling (macOS x86_64 via Darling)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust stable with macOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: darling-x86_64-apple-darwin
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - uses: taiki-e/install-action@cargo-zigbuild
+      - name: Install Nushell
+        uses: hustcer/setup-nu@v3
+        with:
+          version: "0.116.1"
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install Darling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nu scripts/ci/darling_tests.nu install
+      - name: Map host workspace path into Darling prefix
+        run: |
+          root="$HOME/.darling$(dirname "$GITHUB_WORKSPACE")"
+          mkdir -p "$(dirname "$root")" && ln -sfn "/Volumes/SystemRoot$(dirname "$GITHUB_WORKSPACE")" "$root"
+      - name: Cross-compile macOS tests
+        run: |
+          mkdir -p darling-trial
+          nu scripts/ci/darling_tests.nu build > darling-trial/executables.txt 2> darling-trial/build-errors.log
+          test -s darling-trial/executables.txt || { echo "No test executables produced"; exit 1; }
+      - name: Smoke test Darling
+        timeout-minutes: 3
+        run: |
+          mkdir -p darling-trial
+          timeout --kill-after=10 90 darling shell uname -a </dev/null >darling-trial/smoke.log 2>&1 || echo "exit $?" >>darling-trial/smoke.log
+          cat darling-trial/smoke.log
+      - name: Run macOS tests under Darling
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          mapfile -t executables < darling-trial/executables.txt
+          nu scripts/ci/darling_tests.nu run "${executables[@]}" 2>&1 | tee darling-trial/results.log
+      - name: Stop Darling
+        if: always()
+        run: darling shutdown </dev/null >/dev/null 2>&1 || true
+      - name: Runner diagnostics
+        if: always()
+        run: |
+          mkdir -p darling-trial
+          {
+            uname -smr
+            sysctl kernel.apparmor_restrict_unprivileged_userns || true
+            grep -w overlay /proc/filesystems || echo "overlayfs not listed in /proc/filesystems"
+          } 2>&1 | tee darling-trial/diagnostics.log
+      - name: Upload Darling results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: darling-trial-results
+          path: darling-trial/
+          if-no-files-found: warn
 
   doc:
     name: doc

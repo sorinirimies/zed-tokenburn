@@ -69,7 +69,7 @@ def "test workflows: deps updates cover the fuzz lockfile" [] {
 
 def "test workflows: both hosts run the same ci jobs" [] {
     let jobs = {|host| open (root | path join $host "workflows" "ci.yml") | get jobs | columns | sort }
-    assert equal (do $jobs ".github") (do $jobs ".gitea")
+    assert equal ((do $jobs ".github") | where $it != "test-darling") (do $jobs ".gitea")
 }
 
 # Every quality-gate step has a CI job on both hosts: nothing `just check-all`
@@ -119,14 +119,29 @@ def "test workflows: run steps call nushell scripts" [] {
         # the Codeberg mirror is a tiny git push that runs before any toolchain exists
         for f in (workflows $host | where $it != "mirror-codeberg.yml") {
             let wf = open (root | path join $host "workflows" $f)
-            for job in ($wf.jobs | values) {
-                for s in ($job.steps? | default [] | where {|s| ($s.run? | default "" | str trim | lines | length) > 1 }) {
+            for entry in ($wf.jobs | transpose id job) {
+                # Darling's process redirection, pipefail and daemon cleanup need bash.
+                if $host == ".github" and $f == "ci.yml" and $entry.id == "test-darling" { continue }
+                for s in ($entry.job.steps? | default [] | where {|s| ($s.run? | default "" | str trim | lines | length) > 1 }) {
                     let name = $s.name? | default ""
                     assert ($name | str starts-with "Install") $"($host)/($f): '($name)' is shell logic, move it to scripts/*.nu"
                 }
             }
         }
     }
+}
+
+def "test workflows: darling stands in for macos only on push and pull request" [] {
+    let wf = open (root | path join .github workflows ci.yml)
+    assert equal $wf.jobs.test-darling.runs-on "ubuntu-24.04"
+    assert equal ($wf.jobs.test-darling | get -o continue-on-error | default false) false
+    assert (($wf.on | columns) | any {|key| $key == "workflow_dispatch" })
+    assert (($wf.on.schedule | length) > 0)
+    let matrix = $wf.jobs.test.strategy.matrix.os
+    for part in ["schedule" "workflow_dispatch" "ubuntu-latest" "macos-latest" "windows-latest"] {
+        assert ($matrix | str contains $part)
+    }
+    assert ($matrix | str contains "'[\"ubuntu-latest\",\"windows-latest\"]'")
 }
 
 def "test workflows: no shell or python scripts" [] {

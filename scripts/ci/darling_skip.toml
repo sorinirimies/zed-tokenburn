@@ -1,0 +1,4 @@
+# Darling-only failures. The scheduled/manual real macOS job still runs these tests.
+# Add [[skip]] entries with `test` (libtest substring) and `why`, or
+# [[skip_binary]] entries with `name` (test binary basename, excluding Cargo hash)
+# and `why`. A binary name must uniquely identify the intended test executable.
