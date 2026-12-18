@@ -4,6 +4,59 @@ All notable changes to this project are documented here. It is generated from
 [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org) — do not edit it by hand.
 
+## [0.1.5](https://github.com/sorinirimies/zed-tokenburn/compare/v0.1.4...v0.1.5) — 2026-12-18
+
+### ✨ Features
+
+- **status:** Name the language server TokenBurn so Zed's idle label matches the title ([`a93c46e`](https://github.com/sorinirimies/zed-tokenburn/commit/a93c46e98ced341ed843e2a568d6d137d095972a))
+
+### 🐛 Bug fixes
+
+- Preserve lazy hit ratio on nightly clippy ([`6be3d9b`](https://github.com/sorinirimies/zed-tokenburn/commit/6be3d9b61ad5e1168497169247dbdf9e92e0ef00))
+
+### ⚡ Performance
+
+- Buffer MCP replies to stdout ([`aecb9ec`](https://github.com/sorinirimies/zed-tokenburn/commit/aecb9ec8683a356894060c88458926c94d32947a))
+
+### 🧪 Tests
+
+- **scripts:** Expect the gitea-microlab remote too ([`ab8cbfb`](https://github.com/sorinirimies/zed-tokenburn/commit/ab8cbfb3fd9a266c71e33a20c03bb28eb3583015))
+
+### 📦 Dependencies
+
+- Nightly cargo update 2026-12-18 ([`c6be547`](https://github.com/sorinirimies/zed-tokenburn/commit/c6be547ba6ed0d438d120c2cb93eca721646eb94))
+- Nightly cargo update 2026-12-16 ([`d30395f`](https://github.com/sorinirimies/zed-tokenburn/commit/d30395fe85bbcc5e70e6ce3bcc0bc230afa037f5))
+- Nightly cargo update 2026-12-15 ([`ebdba6c`](https://github.com/sorinirimies/zed-tokenburn/commit/ebdba6ca1ad8fb52bbd483a8bf0783dc7dd0f31f))
+- Nightly cargo update 2026-12-15 ([`a2f7678`](https://github.com/sorinirimies/zed-tokenburn/commit/a2f7678a1cac7061ce753b0954493fd55c16d001))
+- Nightly cargo update 2026-12-12 ([`033dfaa`](https://github.com/sorinirimies/zed-tokenburn/commit/033dfaad18641120337a49eeeed1dce0d9dae41b))
+- Nightly cargo update 2026-12-11 ([`8b8c4f2`](https://github.com/sorinirimies/zed-tokenburn/commit/8b8c4f23b34a59128f5f43c419f829c4d870f1d0))
+- Nightly cargo update 2026-12-09 ([`08830f3`](https://github.com/sorinirimies/zed-tokenburn/commit/08830f3c4f57abf5cf20191a9657d85b73ac2534))
+- Nightly cargo update 2026-12-05 ([`e1eba35`](https://github.com/sorinirimies/zed-tokenburn/commit/e1eba35bbcc22bce8f451432b01fbba67edba65b))
+- Nightly cargo update 2026-12-02 ([`a00bc19`](https://github.com/sorinirimies/zed-tokenburn/commit/a00bc19933233eb5ea06886f93edc5ffb579c92e))
+- Nightly cargo update 2026-12-01 ([`ab6c284`](https://github.com/sorinirimies/zed-tokenburn/commit/ab6c2846024833f7bb4c7fc54b2a2aa1ed18eec2))
+- Nightly cargo update 2026-11-27 ([`5981116`](https://github.com/sorinirimies/zed-tokenburn/commit/59811160846975f158b8c1b2e5b61183dc323003))
+- Nightly cargo update 2026-11-26 ([`a91527b`](https://github.com/sorinirimies/zed-tokenburn/commit/a91527b173519edb96e4b3061fefb04e7be1cdb3))
+- Nightly cargo update 2026-11-24 ([`743bf66`](https://github.com/sorinirimies/zed-tokenburn/commit/743bf66f891745690e81599021943450192008e6))
+- Nightly cargo update 2026-11-24 ([`e5c9095`](https://github.com/sorinirimies/zed-tokenburn/commit/e5c9095f6ca88e4877c8bc5bc40783b4e5ac4d99))
+- Update cookie/url/rustix for RUSTSEC-2026-0594, -0592, -0486 ([`30bf582`](https://github.com/sorinirimies/zed-tokenburn/commit/30bf5820a93c7e04334e47087ac7ddd4599caa9c))
+
+### 📦 Build
+
+- Add gitea-microlab remote to justfile and remotes script ([`cab591d`](https://github.com/sorinirimies/zed-tokenburn/commit/cab591d7bce683700b8ad8cb6a5fb8dabfddc726))
+
+### 🔄 CI and release
+
+- Cancel superseded runs (concurrency group) ([`5ff7417`](https://github.com/sorinirimies/zed-tokenburn/commit/5ff74174093873bbaff1639997f8a10c83706b63))
+- Fix workflow parity tests for the Codeberg mirror; deps: serde_json 1.0.157 ([`a541e58`](https://github.com/sorinirimies/zed-tokenburn/commit/a541e58fec693e465e647c8d4691864205d91326))
+- Skip the Git LFS pre-push check when mirroring to Codeberg ([`92afc90`](https://github.com/sorinirimies/zed-tokenburn/commit/92afc90cbd9a85643d44fe6dc695618dfa8c2555))
+- Mirror the default branch and tags to Codeberg ([`17eda07`](https://github.com/sorinirimies/zed-tokenburn/commit/17eda07ac1759729fdb8fa6e174372214579f2db))
+- Move the nightly failure notice into scripts/ci/notify_failure.nu ([`8bc5754`](https://github.com/sorinirimies/zed-tokenburn/commit/8bc575492b16f8baf51def3b7b8feee3a91f8fb8))
+- Open an issue when the nightly fails; fix header comment ([`7180cee`](https://github.com/sorinirimies/zed-tokenburn/commit/7180cee80d16ec86e73659a83c9455fc7c907e11))
+
+### 🔧 Chores
+
+- **license:** Dual license under MIT OR Apache-2.0 ([`c664472`](https://github.com/sorinirimies/zed-tokenburn/commit/c664472d0d01c57304357bc5334cd6455240e030))
+
 ## [0.1.4](https://github.com/sorinirimies/zed-tokenburn/compare/v0.1.3...v0.1.4) — 2026-11-20
 
 ### 🐛 Bug fixes
