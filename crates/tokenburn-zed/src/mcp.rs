@@ -247,7 +247,13 @@ pub fn serve(
 /// The real thing, reading `input` and writing stdout.
 pub fn run(input: impl BufRead) -> std::io::Result<()> {
     let cfg = Config::from_env();
-    serve(input, std::io::stdout(), &cfg, &crate::stats::load)
+    // Coalesce serde_json's small writes, but `serve` still flushes every reply.
+    serve(
+        input,
+        std::io::BufWriter::new(std::io::stdout()),
+        &cfg,
+        &crate::stats::load,
+    )
 }
 
 #[cfg(test)]
@@ -388,6 +394,64 @@ mod tests {
         )
         .unwrap();
         assert_eq!(r["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn buffered_serve_flushes_each_reply_and_propagates_flush_errors() {
+        #[derive(Default)]
+        struct Sink {
+            writes: Vec<Vec<u8>>,
+            flushes: usize,
+            fail_flush: bool,
+        }
+        impl Write for Sink {
+            fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+                self.writes.push(data.to_vec());
+                Ok(data.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                self.flushes += 1;
+                if self.fail_flush {
+                    return Err(std::io::Error::other("flush failed"));
+                }
+                Ok(())
+            }
+        }
+
+        let input = concat!(
+            "{\"id\":1,\"method\":\"ping\"}\n",
+            "{\"method\":\"notifications/initialized\"}\n",
+            "{\"id\":2,\"method\":\"ping\"}\n",
+        );
+        let mut sink = Sink::default();
+        serve(
+            input.as_bytes(),
+            std::io::BufWriter::new(&mut sink),
+            &Config::default(),
+            &fake,
+        )
+        .unwrap();
+        assert_eq!(sink.flushes, 2);
+        assert_eq!(sink.writes.len(), 2);
+        for (i, bytes) in sink.writes.iter().enumerate() {
+            assert_eq!(bytes.last(), Some(&b'\n'));
+            let reply: Value = serde_json::from_slice(bytes).unwrap();
+            assert_eq!(reply["id"], i + 1);
+        }
+
+        let mut failing = Sink {
+            fail_flush: true,
+            ..Sink::default()
+        };
+        let err = serve(
+            input.as_bytes(),
+            std::io::BufWriter::new(&mut failing),
+            &Config::default(),
+            &fake,
+        )
+        .unwrap_err();
+        assert_eq!(err.to_string(), "flush failed");
+        assert_eq!(failing.flushes, 1);
     }
 
     #[test]

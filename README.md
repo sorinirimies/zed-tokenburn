@@ -88,7 +88,8 @@ download code (`src/download.rs`, `src/resolve.rs`, `src/platform.rs`).
   languages only so it runs whatever file is open. It keeps one progress titled
   `TokenBurn` and updates its message; alerts are `window/showMessage`; the code
   actions are `workspace/executeCommand`.
-* The **context server** is a small MCP server on stdio.
+* The **context server** is a small MCP server on stdio. JSON responses are buffered
+  and flushed individually, so clients receive each reply without closing stdin.
 * Both are the same binary, `tokenburn-zed` (`lsp` / `mcp` / `status` / `report`;
   without a mode it detects LSP or MCP from the first message).
 
