@@ -56,7 +56,9 @@ def "main install" [--tag: string = "latest"] {
 
 def "main build" [--target: string = "x86_64-apple-darwin", --package: list<string> = []] {
     let scope = if ($package | is-empty) {
-        [--workspace --all-features]
+        # tokenburn-zed depends on mac-notification-sys, which needs Cocoa SDK
+        # headers unavailable to Zig on this runner. Native macOS tests it.
+        [--workspace --exclude tokenburn-zed --all-features]
     } else {
         $package | each {|p| ["-p" $p] } | flatten
     }

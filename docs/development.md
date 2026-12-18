@@ -6,8 +6,12 @@ for the Nushell suite.
 ## macOS testing in CI
 
 On pushes and pull requests, GitHub's blocking `test-darling` job cross-compiles
-workspace test binaries for `x86_64-apple-darwin` with cargo-zigbuild, then runs
-those binaries single-threaded under Darling on Ubuntu 24.04. Linux and Windows
+test binaries for the `zed-tokenburn` and `zed-tokenburn-mcp` extensions for
+`x86_64-apple-darwin` with cargo-zigbuild, then runs them single-threaded under
+Darling on Ubuntu 24.04. The native `tokenburn-zed` server is excluded: its
+`tokenburn-core` dependency builds `mac-notification-sys`, which requires Cocoa
+SDK headers unavailable to Zig on this runner. The native macOS job covers it.
+Linux and Windows
 still run natively on every change. The real `macos-latest` job runs weekly and
 on `workflow_dispatch`; it remains authoritative for Apple Silicon and native
 kernel and filesystem behavior. Darling is not a replacement for release signing

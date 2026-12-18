@@ -118,6 +118,8 @@ if [ "$EMPTY" != 1 ]; then echo "$FAKE_ARTIFACT"; fi
     assert equal $ok.exit_code 0
     assert equal ($ok.stdout | str trim) "/tmp/a-test-binary"
     assert ("--workspace" in $args)
+    assert ("--exclude" in $args)
+    assert ("tokenburn-zed" in $args)
     assert ("--all-features" in $args)
     assert ("--tests" in $args)
     assert ("x86_64-apple-darwin" in $args)
