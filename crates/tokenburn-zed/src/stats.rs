@@ -52,7 +52,11 @@ pub fn row_tokens(r: &Row, include_cache: bool) -> u64 {
 /// cache_write)`. `None` when there was no prompt at all.
 pub fn hit_ratio(s: &Summary) -> Option<f64> {
     let prompt = s.input + s.cache_read + s.cache_write;
-    (prompt > 0).then(|| s.cache_read as f64 / prompt as f64)
+    if prompt > 0 {
+        Some(s.cache_read as f64 / prompt as f64)
+    } else {
+        None
+    }
 }
 
 /// The external savings shown in Zed: rtk, which cannot tell which agent ran a
